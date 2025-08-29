@@ -14,14 +14,14 @@
       mode = preferred
       position = 1920x560
     }
-    
+
     monitorv2 {
       output = desc:Lenovo Group Limited P27h-20 V90A9AL0
       mode = preferred
       transform = 1
       position = 4480x0
     }
-
+    bind = SUPER, Q, killactive
     exec-once = swaybg -i ${../../dotfiles/wallpapers/island-coast.jpg} -m fill
     exec-once = ags run --gtk 3
   '';
