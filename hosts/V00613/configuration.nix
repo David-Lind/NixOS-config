@@ -2,6 +2,7 @@
   username,
   lib,
   pkgs,
+  inputs,
   ...
 }:
 {
