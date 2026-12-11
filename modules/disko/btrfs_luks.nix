@@ -14,7 +14,10 @@
           type = "filesystem";
           format = "vfat";
           mountpoint = "/boot";
-          extraArgs = [ "-n" "BOOT" ];
+          extraArgs = [
+            "-n"
+            "BOOT"
+          ];
           mountOptions = [ "umask=0077" ];
         };
       };
@@ -28,15 +31,16 @@
           name = "crypt-nixos";
           settings = {
             allowDiscards = true;
-            keyFileSize = 4096;
-            keyFile = "/dev/disk/by-partlabel/CRYPTKEY";
-            fallbackToPassword = true;
           };
         };
 
         content.content = {
           type = "btrfs";
-          extraArgs = [ "-f" "-L" "NIXOS" ];
+          extraArgs = [
+            "-f"
+            "-L"
+            "NIXOS"
+          ];
 
           # Create snapshot regardless of if impermanence is enabled
           # This way we can enable impermanence later on if we want
@@ -47,18 +51,38 @@
             btrfs subvolume snapshot -r $MNTPOINT/root $MNTPOINT/root-blank
           '';
 
-          subvolumes = let
-            mountOptions = [ "compress=zstd" "noatime" "ssd" "autodefrag" "discard=async" ];
-          in {
-            "root"     = { mountpoint = "/";        inherit mountOptions; };
-            "nix"      = { mountpoint = "/nix";     inherit mountOptions; };
-            "log"      = { mountpoint = "/var/log"; inherit mountOptions; };
-            "swap" = {
-              mountpoint = "/swap";
-              mountOptions = [ "subvol=swap" "noatime" ];
-              swap.swapfile.size = "4G";
+          subvolumes =
+            let
+              mountOptions = [
+                "compress=zstd"
+                "noatime"
+                "ssd"
+                "autodefrag"
+                "discard=async"
+              ];
+            in
+            {
+              "root" = {
+                mountpoint = "/";
+                inherit mountOptions;
+              };
+              "nix" = {
+                mountpoint = "/nix";
+                inherit mountOptions;
+              };
+              "log" = {
+                mountpoint = "/var/log";
+                inherit mountOptions;
+              };
+              "swap" = {
+                mountpoint = "/swap";
+                mountOptions = [
+                  "subvol=swap"
+                  "noatime"
+                ];
+                swap.swapfile.size = "4G";
+              };
             };
-          };
         };
       };
     };
