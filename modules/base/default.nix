@@ -5,12 +5,22 @@
   lib,
   inputs,
   ...
-}: {
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
+}:
+{
+  #boot.loader.systemd-boot.enable = true;
+  #boot.loader.efi.canTouchEfiVariables = true;
+
+  boot.loader = {
+    grub = {
+      enable = true;
+      device = "nodev"; # "nodev" is used for UEFI
+      efiSupport = true;
+    };
+    efi.canTouchEfiVariables = true;
+  };
 
   nix.package = inputs.nixpkgs-small.legacyPackages.${pkgs.stdenv.hostPlatform.system}.nix;
-  nix.settings.allowed-users = ["@wheel"];
+  nix.settings.allowed-users = [ "@wheel" ];
 
   boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_latest;
   hardware.enableAllFirmware = true;
@@ -32,17 +42,18 @@
   ## Remove fallbackDNS
   imports = [
     (
-      if (lib.versionOlder lib.version "26.05")
-      then {
-        services.resolved.extraConfig = ''
-          FallbackDNS=
-        '';
-      }
-      else {
-        services.resolved.settings.Resolve = {
-          FallbackDNS = "";
-        };
-      }
+      if (lib.versionOlder lib.version "26.05") then
+        {
+          services.resolved.extraConfig = ''
+            FallbackDNS=
+          '';
+        }
+      else
+        {
+          services.resolved.settings.Resolve = {
+            FallbackDNS = "";
+          };
+        }
     )
   ];
 
@@ -55,7 +66,7 @@
     dhcpcd.extraConfig = "nohook resolv.conf";
   };
   systemd.services.NetworkManager-wait-online.enable = false;
-  users.users.${username}.extraGroups = ["networkmanager"];
+  users.users.${username}.extraGroups = [ "networkmanager" ];
 
   # Firewall
   networking.firewall = {
